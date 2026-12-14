@@ -1,0 +1,249 @@
+basePath: /
+definitions:
+  handler.createUserRequest:
+    properties:
+      email:
+        example: alice@example.com
+        type: string
+      name:
+        example: Alice
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  handler.updateUserRequest:
+    properties:
+      email:
+        example: alice.wang@example.com
+        type: string
+      name:
+        example: Alice Wang
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  model.User:
+    properties:
+      created_at:
+        example: "2026-12-14T13:00:00Z"
+        type: string
+      email:
+        example: alice@example.com
+        type: string
+      id:
+        example: user_1
+        type: string
+      name:
+        example: Alice
+        type: string
+      updated_at:
+        example: "2026-12-14T13:00:00Z"
+        type: string
+    type: object
+  response.EmptyResponse:
+    properties:
+      code:
+        example: 10000
+        type: integer
+      data: {}
+      msg:
+        example: ok
+        type: string
+    type: object
+  response.ErrorResponse:
+    properties:
+      code:
+        example: 10001
+        type: integer
+      data: {}
+      msg:
+        example: invalid request
+        type: string
+    type: object
+  response.HealthData:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  response.HealthResponse:
+    properties:
+      code:
+        example: 10000
+        type: integer
+      data:
+        $ref: '#/definitions/response.HealthData'
+      msg:
+        example: ok
+        type: string
+    type: object
+  response.UserListResponse:
+    properties:
+      code:
+        example: 10000
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/model.User'
+        type: array
+      msg:
+        example: ok
+        type: string
+    type: object
+  response.UserResponse:
+    properties:
+      code:
+        example: 10000
+        type: integer
+      data:
+        $ref: '#/definitions/model.User'
+      msg:
+        example: ok
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 基于 Gin 的用户 CRUD 学习示例
+  title: Go Web API Demo
+  version: "1.0"
+paths:
+  /api/users:
+    get:
+      description: 返回当前内存中的全部用户
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserListResponse'
+      summary: 用户列表
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: 使用 name 和 email 创建一个新用户
+      parameters:
+      - description: 用户信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              description: 新用户资源地址
+              type: string
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: 创建用户
+      tags:
+      - users
+  /api/users/{id}:
+    delete:
+      description: 根据用户 ID 删除用户
+      parameters:
+      - description: 用户 ID
+        example: user_1
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.EmptyResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: 删除用户
+      tags:
+      - users
+    get:
+      description: 根据用户 ID 查询用户
+      parameters:
+      - description: 用户 ID
+        example: user_1
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: 用户详情
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: 全量更新指定用户的 name 和 email
+      parameters:
+      - description: 用户 ID
+        example: user_1
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 用户信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.updateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: 更新用户
+      tags:
+      - users
+  /health:
+    get:
+      description: 检查服务是否正常运行
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.HealthResponse'
+      summary: 健康检查
+      tags:
+      - health
+schemes:
+- http
+swagger: "2.0"
